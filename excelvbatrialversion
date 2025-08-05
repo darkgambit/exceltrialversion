@@ -1,0 +1,38 @@
+echo "# exceltrialversion" >> README.md
+git init
+git add README.md
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/darkgambit/exceltrialversion.git
+git push -u origin main
+
+Private Sub Workbook_Open()
+    Const unlockPassword As String = "desiredpassword" ' Change this to your desired password
+
+    If [ISREF('HiddenSheet'!A1)] Then
+        If Sheets("HiddenSheet").[A1] = "FULLVERSION" Then
+            MsgBox "Welcome to the full version!"
+        ElseIf Date > Sheets("HiddenSheet").[A1] Then
+            Dim userInput As String
+            userInput = InputBox("This Trial version has expired. Enter password to unlock full version:", "Trial Expired")
+
+            If userInput = unlockPassword Then
+                MsgBox "Password accepted. Full version unlocked."
+                Sheets("HiddenSheet").Visible = xlVeryHidden
+                Sheets("HiddenSheet").[A1] = "FULLVERSION"
+            Else
+                MsgBox "Incorrect password. The Workbook will now close."
+                ActiveWorkbook.Close SaveChanges:=False
+            End If
+        Else
+            MsgBox "This is a trial version and will expire on " & Sheets("HiddenSheet").[A1]
+        End If
+    Else
+        Worksheets.Add.Name = "HiddenSheet"
+        Sheets("HiddenSheet").[A1] = Date + 2
+        Sheets("HiddenSheet").Visible = xlVeryHidden
+        MsgBox "This is a trial version and will expire on " & Sheets("HiddenSheet").[A1]
+    End If
+End Sub
+
+
